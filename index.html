@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VIP GOLDEN AI CASINO</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --gold: #fcc201; --dark: #07090c; --card: #12161d; }
+        body { background: var(--dark); color: white; font-family: 'Poppins', sans-serif; margin: 0; overflow-x: hidden; }
+        
+        /* Header */
+        .header { background: #000; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); }
+        .logo { font-size: 20px; font-weight: bold; color: var(--gold); cursor: pointer; }
+        .wallet-box { background: rgba(252,194,1,0.1); padding: 5px 15px; border-radius: 20px; border: 1px solid var(--gold); display: none; }
+
+        /* Game UI */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
+        .game-card { background: var(--card); border-radius: 15px; border: 1px solid #222; overflow: hidden; position: relative; height: 170px; }
+        .game-card img { width: 100%; height: 70%; object-fit: cover; }
+        .game-info { padding: 8px; text-align: center; font-weight: bold; font-size: 13px; background: rgba(0,0,0,0.8); }
+
+        /* Popups */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .modal-content { background: var(--card); width: 85%; padding: 25px; border-radius: 20px; border: 2px solid var(--gold); text-align: center; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #333; background: #000; color: white; text-align: center; box-sizing: border-box; }
+        .btn-gold { background: var(--gold); color: #000; font-weight: bold; width: 100%; padding: 12px; border: none; border-radius: 10px; cursor: pointer; }
+
+        /* Hidden Admin Panel */
+        #admin-panel { display: none; position: fixed; inset: 0; background: #000; z-index: 10000; overflow-y: auto; padding: 20px; }
+        .stat-card { background: #1a1a1a; padding: 15px; margin-bottom: 10px; border-radius: 10px; border-left: 5px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo" onclick="adminTrigger()">VIP GOLDEN AI</div>
+    <div class="wallet-box" id="wallet-ui">₹<span id="user-balance">0.00</span></div>
+    <button id="install-btn" style="background:var(--gold); border:none; padding:5px 10px; border-radius:5px; font-weight:bold;">APP ডাউনলোড</button>
+</div>
+
+<div class="game-grid">
+    <div class="game-card" onclick="openGame('AVIATOR')">
+        <img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=400">
+        <div class="game-info">🛫 AVIATOR (AI)</div>
+    </div>
+    <div class="game-card" onclick="openGame('DRAGON TIGER')">
+        <img src="https://images.unsplash.com/photo-1505330622279-bf7d7fc918f4?w=400">
+        <div class="game-info">🐯 DRAGON vs TIGER</div>
+    </div>
+    <div class="game-card" onclick="openGame('TEEN PATTI')">
+        <img src="https://images.unsplash.com/photo-1541278107931-e006523892df?w=400">
+        <div class="game-info">🃏 3-PATTI VIP</div>
+    </div>
+    <div class="game-card" onclick="openGame('COLOR TRADE')">
+        <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=400">
+        <div class="game-info">🔴 COLOR TRADING</div>
+    </div>
+    <div class="game-card" onclick="openGame('LUDO')">
+        <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400">
+        <div class="game-info">🎲 LUDO SUPREME</div>
+    </div>
+</div>
+
+<div id="reg-modal" class="modal">
+    <div class="modal-content">
+        <h2 style="color:var(--gold);">VIP রেজিস্ট্রেশন</h2>
+        <input type="tel" id="reg-phone" placeholder="মোবাইল নম্বর দিন">
+        <div id="otp-box" style="display:none;">
+            <p style="color:#00ff88">AI ওটিপি: <b id="show-otp"></b></p>
+            <input type="number" id="input-otp" placeholder="ওটিপি টাইপ করুন">
+        </div>
+        <button class="btn-gold" id="action-btn" onclick="startReg()">কন্টিনিউ করুন</button>
+        <p onclick="closeModals()" style="color:#555; font-size:12px; margin-top:10px;">পরে করব</p>
+    </div>
+</div>
+
+<div id="admin-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="color:var(--gold);">ADMIN CONTROL</h2>
+        <button onclick="document.getElementById('admin-panel').style.display='none'" style="background:red; color:white; border:none; padding:10px;">CLOSE</button>
+    </div>
+    
+    <div class="stat-card">
+        <p>মোট ডিপোজিট: <b id="adm-total-dep">₹0</b></p>
+        <p>আজকের লাভ: <b id="adm-profit" style="color:#00ff88">₹0</b></p>
+    </div>
+
+    <div style="background:#111; padding:15px; border-radius:10px;">
+        <h4>ইউজার কন্ট্রোল</h4>
+        <input type="tel" id="adm-user-phone" placeholder="ইউজার নম্বর">
+        <input type="number" id="adm-add-amt" placeholder="টাকার পরিমাণ">
+        <button class="btn-gold" onclick="addMoneyAdmin()">টাকা অ্যাড করুন</button>
+    </div>
+
+    <div style="margin-top:20px; background:#111; padding:15px; border-radius:10px;">
+        <h4>UPI সেটিংস</h4>
+        <input type="text" id="adm-upi" value="jayantakirtania410@okaxis">
+        <button class="btn-gold" onclick="alert('UPI Updated!')">সেভ করুন</button>
+    </div>
+</div>
+
+<script>
+    let isUserLoggedIn = false;
+    let userData = { phone: "", balance: 0.0 };
+    let serverData = { totalDep: 0, totalProfit: 0 };
+    let tempOtp = "";
+    let adminClickCount = 0;
+
+    // --- গেম ওপেন লজিক ---
+    function openGame(name) {
+        if(!isUserLoggedIn) {
+            document.getElementById('reg-modal').style.display = 'flex';
+        } else {
+            Swal.fire({
+                title: name,
+                text: "এআই সিস্টেম কানেক্ট হচ্ছে... আপনার ৮৩% জয়ের সম্ভাবনা আছে।",
+                background: '#12161d',
+                color: '#fff',
+                confirmButtonColor: '#fcc201'
+            });
+            // গেমের ডেমো লজিক এখানে চলবে
+        }
+    }
+
+    // --- রেজিস্ট্রেশন ও ওটিপি ---
+    function startReg() {
+        let phone = document.getElementById('reg-phone').value;
+        if(phone.length < 10) return Swal.fire("Error", "সঠিক নম্বর দিন", "error");
+
+        if(tempOtp === "") {
+            tempOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('show-otp').innerText = tempOtp;
+            document.getElementById('otp-box').style.display = 'block';
+            document.getElementById('action-btn').innerText = "ভেরিফাই করুন";
+        } else {
+            if(document.getElementById('input-otp').value === tempOtp) {
+                isUserLoggedIn = true;
+                userData.phone = phone;
+                userData.balance = 2.0; // ₹2 Joining Bonus
+                document.getElementById('reg-modal').style.display = 'none';
+                document.getElementById('wallet-ui').style.display = 'block';
+                updateUI();
+                Swal.fire("সফল!", "আপনি ₹২ বোনাস পেয়েছেন", "success");
+            } else {
+                Swal.fire("ভুল ওটিপি", "আবার চেষ্টা করুন", "error");
+            }
+        }
+    }
+
+    // --- এডমিন ট্রিগার (লোগোতে ৫ বার ক্লিক করলে খুলবে) ---
+    function adminTrigger() {
+        adminClickCount++;
+        if(adminClickCount >= 5) {
+            let pass = prompt("অ্যাডমিন পাসওয়ার্ড দিন:");
+            if(pass === "787648255") {
+                document.getElementById('admin-panel').style.display = 'block';
+            }
+            adminClickCount = 0;
+        }
+    }
+
+    function addMoneyAdmin() {
+        let amt = parseFloat(document.getElementById('adm-add-amt').value);
+        if(!isNaN(amt)) {
+            userData.balance += amt;
+            serverData.totalDep += amt;
+            updateUI();
+            alert("টাকা অ্যাড হয়েছে!");
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('user-balance').innerText = userData.balance.toFixed(2);
+        document.getElementById('adm-total-dep').innerText = "₹" + serverData.totalDep;
+        document.getElementById('adm-profit').innerText = "₹" + (serverData.totalDep * 0.8).toFixed(2); // আপনার ৮৩% লাভ লজিক
+    }
+
+    function closeModals() {
+        document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+    }
+
+    // PWA Install Logic
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('install-btn').addEventListener('click', () => {
+            deferredPrompt.prompt();
+        });
+    });
+</script>
+</body>
+</html>
